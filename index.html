@@ -233,7 +233,7 @@ svg{
 }
 .rw{
   display:grid;
-  grid-template-columns:160px 1fr;
+  grid-template-columns:175px 1fr;
   gap:12px;
   align-items:center;
 }
@@ -611,12 +611,15 @@ svg{
   };
 
   var barHtml = function(lb, sub, w, c, t){
+    var numW = +w;
+    var trackHtml = numW > 0
+      ? '<span class="fill" data-w="'+numW.toFixed(1)+'" style="background:'+c+'"></span>'
+        +'<span class="v" data-l="'+(numW+1.5).toFixed(1)+'" style="left:0">'+t+'</span>'
+      : '<span class="v" style="left:10px;color:#555">'+t+'</span>';
+
     return '<div class="rw">'
       +'<span class="lb"><b>'+lb+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
-      +'<span class="tr">'
-        +'<span class="fill" data-w="'+w+'" style="background:'+c+'"></span>'
-        +'<span class="v" data-l="'+(+w+1.5)+'" style="left:0">'+t+'</span>'
-      +'</span>'
+      +'<span class="tr">'+trackHtml+'</span>'
     +'</div>';
   };
 
@@ -627,6 +630,13 @@ svg{
       +'<text x="50" y="57" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#111">'+p+' %</text>'
       +'</svg><b>'+t+'</b><span>'+d+'</span></div>';
   };
+
+  function syncHeight(){
+    var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "rescateHeight", height: h }, "*");
+    }
+  }
 
   function animateBars(){
     requestAnimationFrame(function(){
@@ -685,6 +695,7 @@ svg{
     document.querySelectorAll("[data-mode]").forEach(function(b){
       b.setAttribute("aria-pressed", +b.dataset.mode === m);
     });
+    syncHeight();
   }
 
   function calcPatTabla1B(pesos){
@@ -709,8 +720,8 @@ svg{
     var maxBar = Math.max(r.hoy, r.ley, 1);
     $("pat-lbl").textContent = "$ " + fm(p);
     $("pat-bars").innerHTML =
-      barHtml("Sin la ley", "Desde $3.770.928.000", (r.hoy / maxBar * 68).toFixed(1), "#111", "$ " + fm(r.hoy)) +
-      barHtml("Con la ley", "Desde $5.001.717.000", (r.ley / maxBar * 68).toFixed(1), "#d0021b", "$ " + fm(r.ley));
+      barHtml("Sin la ley", "Desde $3.770.928.000", (r.hoy / maxBar * 62).toFixed(1), "#111", "$ " + fm(r.hoy)) +
+      barHtml("Con la ley", "Desde $5.001.717.000", (r.ley / maxBar * 62).toFixed(1), "#d0021b", "$ " + fm(r.ley));
     if(r.dif > 0){
       $("pat-save").textContent = "Ahorro estimado: -$ " + fm(r.dif) + " / año";
       $("pat-save").style.color = "#d0021b";
@@ -773,22 +784,27 @@ svg{
       +'</div>'
       +'<div class="bars-wrap">';
 
-    var maxVal = S.fig1Cat === "pat" ? 1500 : 19000;
+    var scaleMax = S.fig1Cat === "pat" ? 400 : 2700;
     FIG1_ROWS.forEach(function(r){
       var hoy = S.fig1Cat === "total" ? r.tHoy : (S.fig1Cat === "renta" ? r.rHoy : r.pHoy);
       var ley = S.fig1Cat === "total" ? r.tLey : (S.fig1Cat === "renta" ? r.rLey : r.pLey);
       var dif = ley - hoy;
-      var w = (ley / maxVal * 68).toFixed(1);
+      var pct = hoy > 0 ? Math.round((dif / hoy) * 100) : 0;
+
+      var w = dif !== 0 ? Math.max(4, Math.min(62, (Math.abs(dif) / scaleMax) * 62)) : 0;
       var col = dif < 0 ? "#111" : (dif > 0 ? "#d0021b" : "#999");
       var sign = dif > 0 ? "+$" + fm(dif) : (dif < 0 ? "-$" + fm(Math.abs(dif)) : "$0");
-      var sub = (S.fig1Cat === "pat" && r.lb !== "Grupo 10 (altos)")
+
+      var extraPct = (dif > 0 && hoy > 0) ? " (+" + pct + "%)" : "";
+      var sub = (S.fig1Cat === "pat" && r.lb.indexOf("Grupo 10") === -1)
         ? "Sin cobro en este grupo"
-        : "Antes: $" + fm(hoy) + " → Con ley: $" + fm(ley);
-      html += barHtml(r.lb, sub, w, col, sign + " mil M");
+        : "Antes: $" + fm(hoy) + " → Con ley: $" + fm(ley) + extraPct;
+
+      html += barHtml(r.lb, sub, w.toFixed(1), col, sign + " mil M");
     });
 
     html += '</div>'
-      +'<p class="note"><span class="tg">Dato clave</span>El total anual sube de <b>$27.342 mil M</b> a <b>$37.731 mil M</b>; en el grupo de mayores ingresos pasa de <b>$17.705 mil M</b> a <b>$18.673 mil M</b>.</p>'
+      +'<p class="note"><span class="tg">Dato clave</span>Las barras muestran el <b>cambio adicional en miles de millones</b>. El bloque de <b>Grupos 1–3</b> junta tres grupos (+$2.614 mil M en renta; ~$871 mil M por grupo), cada grupo del 4 al 9 sube unos <b>+$1,13 billones</b> y el <b>Grupo 10</b> suma <b>+$1.243 mil M</b> en renta (y -$275 mil M en patrimonio).</p>'
       +'<div class="tags">'
         +'<div class="pt"><b>+$1.832.043</b><span>promedio anual extra en grupos 4–9</span></div>'
         +'<div class="pt"><b>720 UVT</b><span>nuevo piso de renta (antes 1.090 UVT)</span></div>'
@@ -798,6 +814,7 @@ svg{
     view.innerHTML = html;
     runCounters();
     animateBars();
+    syncHeight();
   }
 
   function renderSec2(){
@@ -832,6 +849,7 @@ svg{
       updatePatBars();
     });
     updatePatBars();
+    syncHeight();
   }
 
   function renderSec3(){
@@ -861,6 +879,7 @@ svg{
         +svg
         +'<div class="dd"><b>'+c.netoTxt+'</b>'+c.nota+'</div>'
       +'</div>';
+    syncHeight();
   }
 
   function renderSec4(){
@@ -905,6 +924,7 @@ svg{
         +'<div class="dd"><b>'+p.lb+(p.pc?' · Base '+p.pc:'')+' → ~'+f1(p.est)+' %</b>'+p.det+'</div>'
         +'<p class="note"><span class="tg">Lectura visual</span>Porcentajes estimados a partir de los gráficos del estudio.</p>'
       +'</div>';
+    syncHeight();
   }
 
   function renderSection(){
@@ -944,6 +964,9 @@ svg{
     else if(a === "colView"){ S.colView = v; S.colIdx = 0; renderSec4(); }
     else if(a === "colIdx"){ S.colIdx = +v; renderSec4(); }
   });
+
+  window.addEventListener("load", syncHeight);
+  window.addEventListener("resize", syncHeight);
 
   updateScene();
   renderSection();
