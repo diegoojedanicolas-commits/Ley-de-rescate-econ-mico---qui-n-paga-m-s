@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ley de rescate: ¿quién paga más?</title>
+<style>
+:root{
+  --bg:#fff;
+  --ink:#111;
+  --muted:#6b6b6b;
+  --line:#ececec;
+  --red:#d0021b;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:34px 22px 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1{
+  border-top:4px solid var(--red);
+  padding-top:22px;
+  font:700 30px/1.15 Georgia,"Times New Roman",serif;
+  margin:0 0 8px;
+}
+h2{font:400 20px/1.2 Georgia,"Times New Roman",serif;margin:24px 0 10px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px;max-width:62ch}
+svg{display:block;width:100%;height:auto}
+
+/* Escena SVG superior */
+.scene{margin:0 0 6px}
+.scene svg{border:1px solid var(--line);border-radius:6px;background:#fff}
+.bc{font-size:13px;color:var(--muted);margin:7px 0 10px}
+.bc b{color:var(--ink)}
+.flow-dash{stroke-dasharray:8 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.tr-anim{transition:fill .35s ease,stroke .35s ease}
+
+/* Pestañas y controles pill */
+.tabs{
+  display:flex;
+  border-bottom:1px solid #ccc;
+  margin:18px 0 18px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  background:none;
+  border:0;
+  border-bottom:4px solid transparent;
+  padding:10px 14px;
+  font-weight:700;
+  font-size:14px;
+  margin-bottom:-1px;
+  white-space:nowrap;
+}
+.tab[aria-pressed=true]{border-bottom-color:var(--red)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px;align-items:center}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{
+  background:#fff;
+  border:1px solid var(--ink);
+  border-radius:999px;
+  padding:4px 12px;
+  font-size:12.5px;
+  transition:background .2s,color .2s;
+}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff}
+.pill.hot[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Cifras, anillos y barras */
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0;max-width:64ch}
+.note b{color:var(--ink)}
+.tg{
+  display:inline-block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--red);
+  border:1px solid var(--red);
+  padding:0 5px;
+  margin-right:6px;
+  vertical-align:1px;
+}
+.big{font:400 44px/1 Georgia,"Times New Roman",serif;margin:4px 0}
+.big small{font-size:17px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.12fr .88fr;gap:18px;align-items:center}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.rings svg{max-width:94px;margin:0 auto 2px}
+.rings b{display:block;font-size:13px}
+.rings span{font-size:11px;color:var(--muted);line-height:1.25;display:block}
+
+.rw{display:grid;grid-template-columns:minmax(96px,26%) 1fr;gap:10px;align-items:center;padding:5px 2px}
+.rw .lb{font-size:13px;line-height:1.2}
+.rw .lb small{display:block;font-size:11px;color:var(--muted)}
+.tr{position:relative;display:block;height:16px;background:#f4f4f4;border-radius:3px}
+.fill{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:0;
+  border-radius:3px;
+  transition:width .8s cubic-bezier(.2,.7,.2,1);
+}
+.v{
+  position:absolute;
+  top:0;
+  font-size:12px;
+  font-weight:700;
+  line-height:16px;
+  white-space:nowrap;
+  transition:left .8s cubic-bezier(.2,.7,.2,1);
+}
+
+/* Etiquetas colgantes */
+.tags{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:16px;margin-top:10px}
+.pt{
+  border:1px solid #ddd;
+  border-radius:6px;
+  padding:14px 8px 10px;
+  text-align:center;
+  position:relative;
+  transform-origin:50% -16px;
+  animation:swg 3.6s ease-in-out infinite;
+}
+.pt:nth-child(2){animation-delay:-1.2s}
+.pt:nth-child(3){animation-delay:-2.4s}
+.pt:before{content:"";position:absolute;left:50%;top:-16px;height:16px;width:1px;background:#999}
+.pt:after{content:"";position:absolute;left:50%;top:5px;width:7px;height:7px;margin-left:-3.5px;border:1px solid #bbb;border-radius:50%}
+.pt b{font:400 21px Georgia,"Times New Roman",serif;color:var(--red);display:block;margin-top:4px}
+.pt span{font-size:11.5px;color:var(--muted);display:block;line-height:1.25;margin-top:4px}
+@keyframes swg{50%{transform:rotate(2.6deg)}25%,75%{transform:rotate(-2.6deg)}}
+
+/* Simuladores y tarjetas */
+.toy{background:#f8f8f8;border-radius:6px;padding:14px 16px;margin-bottom:16px}
+.toy input[type=range]{width:100%;accent-color:var(--red);margin:6px 0 8px}
+.kpi-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:baseline;
+  justify-content:space-between;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid #e6e6e6;
+}
+.kpi-strip b{font:400 22px/1.1 Georgia,"Times New Roman",serif}
+
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.cs-card{border-top:3px solid var(--ink);padding-top:10px;animation:rise .45s both}
+.cs-card h3{font:700 15.5px/1.2 Georgia,"Times New Roman",serif;margin:0 0 2px}
+.cs-card small{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+
+.dd{
+  border-left:4px solid var(--red);
+  background:#f8f8f8;
+  padding:10px 14px;
+  margin-top:10px;
+  font-size:13.5px;
+}
+.dd b{display:block;font:400 17.5px/1.25 Georgia,"Times New Roman",serif;margin-bottom:2px}
+
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:6px 0}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;font-style:normal}
+.bar-btn{cursor:pointer}
+.bar-btn:hover{opacity:.82}
+
+.src{
+  margin-top:28px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--muted);
+}
+
+@media (max-width:560px){
+  h1{font-size:25px}
+  .two,.cs,.tags{grid-template-columns:1fr}
+  .rw{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .flow-dash,.pt,.cs-card,.fill,.v,.tr-anim{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ley de rescate: ¿quién paga más?</h1>
+  <p class="sub">Proyecto de Ley 477 de 2026: cambios en renta, patrimonio y aportes a salud según el Observatorio Fiscal de la U. Javeriana.</p>
+
+  <!-- 1. Cabecera con escena SVG interactiva: Flujo de tres llaves -->
+  <div class="scene">
+    <svg viewBox="0 0 640 132" role="img" aria-label="Flujo visual de los tres cambios: renta, salud y patrimonio">
+      <rect width="640" height="132" fill="#fff"/>
+      <line x1="20" y1="68" x2="620" y2="68" stroke="#ececec" stroke-width="4"/>
+      <line class="flow-dash" x1="20" y1="68" x2="620" y2="68" stroke="#bbb" stroke-width="2"/>
+
+      <!-- Llave 1: Renta (Tabla 1A) -->
+      <g transform="translate(24,14)">
+        <rect x="0" y="6" width="180" height="92" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <text x="12" y="24" font-size="10" font-weight="700" fill="#6b6b6b">1. PISO DE RENTA</text>
+        <text id="k1-big" x="12" y="48" font-family="Georgia,serif" font-size="19" fill="#111">1.090 UVT</text>
+        <text id="k1-sub" x="12" y="65" font-size="11.5" fill="#6b6b6b">Desde $57.088.000 · 19 %</text>
+        <rect id="k1-gate" class="tr-anim" x="12" y="74" width="156" height="16" rx="3" fill="#f4f4f4"/>
+        <text id="k1-tag" x="90" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6b6b6b">TABLA 1A · VIGENTE</text>
+      </g>
+
+      <!-- Llave 2: Salud (Texto y Figura 2) -->
+      <g transform="translate(230,14)">
+        <rect x="0" y="6" width="180" height="92" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <text x="12" y="24" font-size="10" font-weight="700" fill="#6b6b6b">2. COTIZACIÓN SALUD</text>
+        <text id="k2-big" x="12" y="48" font-family="Georgia,serif" font-size="19" fill="#111">4 % / 12,5 %</text>
+        <text id="k2-sub" x="12" y="65" font-size="11.5" fill="#6b6b6b">Asalariados / Independientes</text>
+        <rect id="k2-gate" class="tr-anim" x="12" y="74" width="156" height="16" rx="3" fill="#f4f4f4"/>
+        <text id="k2-tag" x="90" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6b6b6b">BASE SIN ESCALONAR</text>
+      </g>
+
+      <!-- Llave 3: Patrimonio (Tabla 1B y Figura 1) -->
+      <g transform="translate(436,14)">
+        <rect id="k3-box" class="tr-anim" x="0" y="6" width="180" height="92" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <text x="12" y="24" font-size="10" font-weight="700" fill="#6b6b6b">3. UMBRAL PATRIMONIO</text>
+        <text id="k3-big" x="12" y="48" font-family="Georgia,serif" font-size="19" fill="#111">72.000 UVT</text>
+        <text id="k3-sub" x="12" y="65" font-size="11.5" fill="#6b6b6b">Desde $3.770.928.000</text>
+        <rect id="k3-gate" class="tr-anim" x="12" y="74" width="156" height="16" rx="3" fill="#f4f4f4"/>
+        <text id="k3-tag" x="90" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6b6b6b">2027 SIN LEY: $1.319 MIL M</text>
+      </g>
+
+      <text id="k-foot" x="320" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#111">Norma 2027 (sin Ley de Rescate): renta $26.023 mil M + patrimonio $1.319 mil M = $27.342 mil M</text>
+    </svg>
+    <p class="bc" id="scene-cap"></p>
+    <div class="grp">
+      <button class="pill" data-mode="0" aria-pressed="true">Norma 2027 (sin Ley de Rescate)</button>
+      <button class="pill" data-mode="1" aria-pressed="false">Con Ley de Rescate</button>
+    </div>
+  </div>
+
+  <!-- Contenedor dinámico de pestañas -->
+  <div id="app"></div>
+
+  <div class="src">
+    Fuente: Observatorio Fiscal de la Pontificia Universidad Javeriana (Proyecto de Ley 477 de 2026, Tablas 1–2, Figuras 1–5 y texto del informe).
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var app = $("app");
+  var fm = function(n){ return Math.round(n).toLocaleString("es-CO"); };
+  var f1 = function(n){ return n.toFixed(1).replace(".", ","); };
+
+  /* -------------------- ESTADO DE LA APLICACIÓN -------------------- */
+  var S = {
+    mode: 0,           // 0: Norma 2027 sin Ley, 1: Con Ley de Rescate
+    tab: "t1",         // t1: El reparto, t2: Tu bolsillo, t3: Patrimonio y casos, t4: Toda Colombia
+    fig1Cat: "total",  // total | renta | pat (Figura 1, miles de millones COP en 2027)
+    patCOP: 5001717000,// Pesos líquidos para simulador Tabla 1B
+    salType: "asal",   // asal | indep (Figura 2)
+    salIdx: 4,         // $12M en asalariados
+    indIdx: 2,         // $30M en independientes
+    efIdx: 0,          // 0..3 en Figura 3
+    colView: "vig",    // vig | sm (Figuras 4 y 5)
+    colIdx: 5          // índice seleccionado en vigintiles o SMMLV
+  };
+
+  /* -------------------- DATOS VERIFICADOS DE FIGURA 1 (MILES DE MILLONES COP, 2027) -------------------- */
+  // Valores exactos leídos en Figura 1 para 2027 (Sin Ley de Rescate vs Con Ley de Rescate)
+  var FIG1_ROWS = [
+    { lb:"Deciles 1–3", rHoy:417,   rLey:3031,  pHoy:0,    pLey:0,    tHoy:417,   tLey:3031 },
+    { lb:"Decil 4",     rHoy:718,   rLey:1853,  pHoy:0,    pLey:0,    tHoy:718,   tLey:1853 },
+    { lb:"Decil 5",     rHoy:1021,  rLey:2155,  pHoy:0,    pLey:0,    tHoy:1021,  tLey:2155 },
+    { lb:"Decil 6",     rHoy:913,   rLey:2048,  pHoy:0,    pLey:0,    tHoy:913,   tLey:2048 },
+    { lb:"Decil 7",     rHoy:1013,  rLey:2145,  pHoy:0,    pLey:0,    tHoy:1013,  tLey:2145 },
+    { lb:"Decil 8",     rHoy:1824,  rLey:2961,  pHoy:0,    pLey:0,    tHoy:1824,  tLey:2961 },
+    { lb:"Decil 9",     rHoy:3730,  rLey:4864,  pHoy:0,    pLey:0,    tHoy:3730,  tLey:4864 },
+    { lb:"Decil 10",    rHoy:16386, rLey:17629, pHoy:1319, pLey:1044, tHoy:17705, tLey:18673 }
+  ];
+
+  /* -------------------- DATOS VERIFICADOS DE FIGURA 2 (% AUMENTO / INGRESO NETO ACTUAL) -------------------- */
+  // Panel A: Asalariados (etiquetas visibles en la Figura 2)
+  var ASAL_F2 = [
+    { sal:"$1,89 M", salud:0.0, renta:0.0, tot:0.0, note:"1 SMMLV: sin cambio visible en salud ni renta." },
+    { sal:"$3,78 M", salud:0.0, renta:0.1, tot:0.1, note:"2 SMMLV: salud en 4 %; aumento total de 0,1 %." },
+    { sal:"$5,5 M",  salud:1.0, renta:1.5, tot:2.6, note:"Salud +1,0 % y renta +1,5 %; total 2,6 %." },
+    { sal:"$8 M",    salud:1.4, renta:2.3, tot:3.7, note:"Salud +1,4 % y renta +2,3 %; total 3,7 %." },
+    { sal:"$12 M",   salud:1.8, renta:2.7, tot:4.5, note:"Mayor impacto relativo en asalariados: 4,5 % (salud +1,8 %, renta +2,7 %)." },
+    { sal:"$15 M",   salud:1.8, renta:2.1, tot:3.8, note:"Total 3,8 % (salud +1,8 %, renta +2,1 %)." },
+    { sal:"$20 M",   salud:2.1, renta:1.5, tot:3.6, note:"Total 3,6 % (salud +2,1 %, renta +1,5 %)." },
+    { sal:"$25 M",   salud:2.1, renta:1.0, tot:3.2, note:"Total 3,2 % (salud +2,1 %, renta +1,0 %)." },
+    { sal:"$35 M",   salud:2.5, renta:0.7, tot:3.1, note:"Etiqueta total 3,1 % (segmentos visibles: salud 2,5 %, renta 0,7 %)." },
+    { sal:"$50 M",   salud:2.7, renta:1.3, tot:4.0, note:"Total 4,0 % (salud +2,7 %, renta +1,3 %)." }
+  ];
+
+  // Panel B: Independientes (etiquetas visibles en la Figura 2)
+  var INDEP_F2 = [
+    { sal:"$7 M",   salud:0.0, renta:0.6, tot:0.6, note:"Total 0,6 % (renta +0,6 %, salud 0,0 %)." },
+    { sal:"$15 M",  salud:0.2, renta:1.8, tot:2.0, note:"Total 2,0 % (salud +0,2 %, renta +1,8 %)." },
+    { sal:"$30 M",  salud:0.7, renta:1.7, tot:2.4, note:"Total 2,4 % (salud +0,7 %, renta +1,7 %)." },
+    { sal:"$50 M",  salud:0.9, renta:0.9, tot:1.8, note:"Total 1,8 % (salud +0,9 %, renta +0,9 %)." },
+    { sal:"$200 M", salud:0.8, renta:1.6, tot:2.4, note:"Total 2,4 % (salud +0,8 %, renta +1,6 %)." },
+    { sal:"$250 M", salud:0.6, renta:1.3, tot:1.9, note:"Total 1,9 % (salud +0,6 %, renta +1,3 %)." }
+  ];
+
+  /* -------------------- DATOS VERIFICADOS DE FIGURA 3 (MILLONES COP ANUALES) -------------------- */
+  var FIG3_CASOS = [
+    {
+      titulo: "Independiente $200 M/mes",
+      sub: "Patrimonio gravable asignado: $4.770 millones",
+      renta: 36.5,
+      salud: 17.0,
+      pat: -3.9,
+      netoTxt: "+$49,6 millones/año (suma aritmética de etiquetas: 36,5 + 17,0 − 3,9)",
+      nota: "Figura 3, Panel A. El cambio en patrimonio (-3,9) compensa parte del alza en renta (+36,5) y salud (+17,0)."
+    },
+    {
+      titulo: "Independiente $250 M/mes",
+      sub: "Patrimonio gravable asignado: $6.890 millones",
+      renta: 36.5,
+      salud: 17.0,
+      pat: -7.1,
+      netoTxt: "+$46,4 millones/año (suma aritmética de etiquetas: 36,5 + 17,0 − 7,1)",
+      nota: "Figura 3, Panel A. Con mayor patrimonio gravable, el alivio patrimonial es -7,1 millones/año."
+    },
+    {
+      titulo: "Empresario 1 ($1.700 M/año)",
+      sub: "Patrimonio gravable: $4.500 millones",
+      renta: 2.4,
+      salud: 5.4,
+      pat: -2.5,
+      netoTxt: "+$5,3 millones/año (suma de etiquetas: 2,4 + 5,4 − 2,5; texto cita ~$5,4 M)",
+      nota: "Figura 3, Panel B. El ahorro por patrimonio (-2,5) es ligeramente mayor que el aumento en renta (+2,4)."
+    },
+    {
+      titulo: "Empresario 2 ($3.500 M/año)",
+      sub: "Patrimonio gravable: $6.000 millones",
+      renta: 23.6,
+      salud: 16.8,
+      pat: -6.5,
+      netoTxt: "+$33,9 millones/año (suma aritmética de etiquetas: 23,6 + 16,8 − 6,5)",
+      nota: "Figura 3, Panel B. Combina aumentos en renta (+23,6) y salud (+16,8) con un alivio patrimonial de -6,5."
+    }
+  ];
+
+  /* -------------------- LECTURAS DE FIGURAS 4 Y 5 (COLMOD, % INGRESO DISPONIBLE) -------------------- */
+  // Las imágenes de Figuras 4 y 5 no traen etiqueta numérica sobre cada barra; estas lecturas se basan en el eje vertical y en las notas del informe.
+  var FIG4_PUNTOS = [
+    { lb:"Vigintil 1",  pc:"$0,1 M", est:-0.45, det:"Lectura visual de barra ~ -0,45 % (predomina consumo/IVA; el texto indica ~ -0,5 % en el 5 % más pobre)." },
+    { lb:"Vigintil 5",  pc:"$0,3 M", est:-0.11, det:"Lectura visual de barra ~ -0,11 % (principalmente consumo/IVA)." },
+    { lb:"Vigintil 10", pc:"$0,6 M", est:-0.11, det:"Lectura visual de barra ~ -0,11 % (consumo/IVA y leve seguridad social)." },
+    { lb:"Vigintil 15", pc:"$1,2 M", est:-0.23, det:"Lectura visual de barra ~ -0,23 % (seguridad social y consumo/IVA)." },
+    { lb:"Vigintil 19", pc:"$2,7 M", est:-1.16, det:"Lectura visual de barra ~ -1,16 % (renta, seguridad social y consumo/IVA)." },
+    { lb:"Vigintil 20", pc:"$6,0 M", est:-2.26, det:"Lectura visual de barra ~ -2,26 % (texto del informe: ~2,3 % en el 5 % de mayores ingresos)." },
+    { lb:"Total",       pc:"$1,1 M", est:-0.92, det:"Lectura visual de barra ~ -0,92 % (texto del informe: pérdida promedio de ~0,9 %)." }
+  ];
+
+  var FIG5_PUNTOS = [
+    { lb:"1 SMMLV",    est:-0.15, det:"Lectura visual de barra ~ -0,15 % (muy bajo impacto en el salario mínimo)." },
+    { lb:"4 SMMLV",    est:-2.18, det:"Lectura visual de barra ~ -2,18 % (renta y cotización a salud)." },
+    { lb:"10 SMMLV",   est:-3.55, det:"Lectura visual de barra ~ -3,55 % (texto: entre 3,2 % y 3,7 % entre 10 y 22 SMMLV)." },
+    { lb:"12 SMMLV",   est:-3.58, det:"Lectura visual de barra ~ -3,58 % (dentro del rango de 3,2 % a 3,7 % citado en el texto)." },
+    { lb:"22 SMMLV",   est:-3.66, det:"Lectura visual de barra ~ -3,66 % (límite superior del rango de 3,2 % a 3,7 % citado en el texto)." },
+    { lb:"26 SMMLV",   est:-2.80, det:"Lectura visual de barra ~ -2,80 % (seguridad social y renta)." },
+    { lb:"50+ SMMLV",  est:-3.98, det:"Lectura visual de barra ~ -3,98 % (cerca de -4 % en el eje de la Figura 5)." }
+  ];
+
+  /* -------------------- FUNCIONES AUXILIARES -------------------- */
+  var pill = function(a, v, l, on, hot){
+    return '<button class="pill'+(hot?" hot":"")+'" data-a="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+l+'</button>';
+  };
+  var tabBtn = function(v, l){
+    return '<button class="tab" data-a="tab" data-v="'+v+'" aria-pressed="'+(S.tab===v)+'">'+l+'</button>';
+  };
+  var bar = function(lb, sub, w, c, t){
+    return '<div class="rw"><span class="lb"><b>'+lb+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
+      +'<span class="tr"><span class="fill" data-w="'+w+'" style="background:'+c+'"></span>'
+      +'<span class="v" data-l="'+(+w+1.2)+'" style="left:0">'+t+'</span></span></div>';
+  };
+
+  /* -------------------- ACTUALIZACIÓN DE ESCENA SUPERIOR -------------------- */
+  function updateScene(){
+    var m = S.mode;
+    $("k1-big").textContent = m ? "720 UVT" : "1.090 UVT";
+    $("k1-sub").textContent = m ? "Desde $37.709.000 · 9 %" : "Desde $57.088.000 · 19 %";
+    $("k1-gate").setAttribute("fill", m ? "#d0021b" : "#f4f4f4");
+    $("k1-tag").textContent = m ? "TABLA 1A · NUEVO TRAMO 9 %" : "TABLA 1A · VIGENTE";
+    $("k1-tag").setAttribute("fill", m ? "#fff" : "#6b6b6b");
+
+    $("k2-big").textContent = m ? "Hasta 8 % / 15,5 %" : "4 % / 12,5 %";
+    $("k2-sub").textContent = m ? "Sube por tramos de ingreso" : "Asalariados / Independientes";
+    $("k2-gate").setAttribute("fill", m ? "#111" : "#f4f4f4");
+    $("k2-tag").textContent = m ? "MAYOR APORTE EN SALUD" : "BASE SIN ESCALONAR";
+    $("k2-tag").setAttribute("fill", m ? "#fff" : "#6b6b6b");
+
+    $("k3-big").textContent = m ? "95.500 UVT" : "72.000 UVT";
+    $("k3-sub").textContent = m ? "Desde $5.001.717.000" : "Desde $3.770.928.000";
+    $("k3-box").setAttribute("stroke", m ? "#d0021b" : "#111");
+    $("k3-gate").setAttribute("fill", m ? "#d0021b" : "#f4f4f4");
+    $("k3-tag").textContent = m ? "2027 CON LEY: $1.044 MIL M" : "2027 SIN LEY: $1.319 MIL M";
+    $("k3-tag").setAttribute("fill", m ? "#fff" : "#6b6b6b");
+
+    $("k-foot").textContent = m
+      ? "Con Ley de Rescate 2027 (Fig. 1): renta $36.687 mil M + patrimonio $1.044 mil M = $37.731 mil M"
+      : "Norma 2027 (sin Ley de Rescate, Fig. 1): renta $26.023 mil M + patrimonio $1.319 mil M = $27.342 mil M";
+    $("k-foot").setAttribute("fill", m ? "#d0021b" : "#111");
+
+    $("scene-cap").innerHTML = m
+      ? "<b>Con Ley de Rescate:</b> el piso de renta baja a 720 UVT (con 9 % inicial) y el de patrimonio sube a 95.500 UVT ($5.001.717.000 en Tabla 1B)."
+      : "<b>Norma 2027 (sin Ley de Rescate):</b> renta inicia en 1.090 UVT ($57.088.000) y patrimonio en 72.000 UVT ($3.770.928.000) según Tabla 1.";
+
+    document.querySelectorAll("[data-mode]").forEach(function(b){
+      b.setAttribute("aria-pressed", +b.dataset.mode === m);
+    });
+  }
+
+  function runCounters(){
+    document.querySelectorAll(".cu").forEach(function(el){
+      var n = +el.dataset.n, dec = +(el.dataset.dec||0), t0 = null;
+      if(matchMedia("(prefers-reduced-motion:reduce)").matches){
+        el.textContent = dec ? f1(n) : fm(n);
+        return;
+      }
+      (function step(t){
+        if(t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / 900);
+        var val = n * (1 - Math.pow(1 - k, 3));
+        el.textContent = dec ? f1(val) : fm(val);
+        if(k < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }
+
+  function ring(p, t, d){
+    return '<div><svg viewBox="0 0 90 90" role="img" aria-label="'+p+' % '+t+'">'
+      +'<circle cx="45" cy="45" r="36" fill="none" stroke="#eee" stroke-width="10"/>'
+      +'<circle class="rg" data-d="'+p+'" cx="45" cy="45" r="36" fill="none" stroke="#d0021b" stroke-width="10" pathLength="100" transform="rotate(-90 45 45)" style="stroke-dasharray:0 100;transition:stroke-dasharray 1s cubic-bezier(.2,.7,.2,1)"/>'
+      +'<text x="45" y="51" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#111">'+p+' %</text>'
+      +'</svg><b>'+t+'</b><span>'+d+'</span></div>';
+  }
+
+  /* -------------------- PESTAÑA 1: EL REPARTO -------------------- */
+  function tab1(){
+    var h = '<div class="two">'
+      +'<div>'
+        +'<div class="note" style="margin:0">Diferencia total 2027 (Figura 1)</div>'
+        +'<div class="big"><small>+$ </small><span class="cu" data-n="10389" data-dec="0">0</span><small> mil M</small></div>'
+        +'<p class="note" style="margin-top:2px">Texto del informe: <b>+$10,4 billones</b> (+$10.664 mil M en renta y -$275 mil M en patrimonio).</p>'
+      +'</div>'
+      +'<div class="rings">'
+        +ring(91, "deciles 1 al 9", "según texto (~90,7 % en Fig. 1)")
+        +ring(9, "decil 10", "según texto (~9,3 % en Fig. 1)")
+      +'</div>'
+    +'</div>';
+
+    h += '<h2>Recaudo estimado 2027 por decil (Figura 1, miles de millones COP)</h2>';
+    h += '<div class="ctl"><div class="grp">'
+      +pill("fig1Cat", "total", "Total (Renta + Patrim.)", S.fig1Cat === "total")
+      +pill("fig1Cat", "renta", "Impuesto a la renta", S.fig1Cat === "renta")
+      +pill("fig1Cat", "pat", "Impuesto al patrimonio", S.fig1Cat === "pat")
+    +'</div></div>';
+
+    var maxVal = S.fig1Cat === "pat" ? 1500 : 19000;
+    FIG1_ROWS.forEach(function(r){
+      var hoy = S.fig1Cat === "total" ? r.tHoy : (S.fig1Cat === "renta" ? r.rHoy : r.pHoy);
+      var ley = S.fig1Cat === "total" ? r.tLey : (S.fig1Cat === "renta" ? r.rLey : r.pLey);
+      var dif = ley - hoy;
+      var w = (ley / maxVal * 72).toFixed(1);
+      var col = dif < 0 ? "#111" : (dif > 0 ? "#d0021b" : "#9a9a9a");
+      var sign = dif > 0 ? "+$" + fm(dif) : (dif < 0 ? "-$" + fm(Math.abs(dif)) : "$0");
+      var sub = (S.fig1Cat === "pat" && r.lb !== "Decil 10")
+        ? "En Fig. 1 figura como '-' en deciles 1–9"
+        : "Sin ley: $" + fm(hoy) + " → Con ley: $" + fm(ley);
+      h += bar(r.lb, sub, w, col, sign + " mil M");
+    });
+
+    h += '<p class="note"><span class="tg">Verificado</span>En <b>Figura 1</b>, los totales 2027 pasan de <b>$27.342 mil M</b> a <b>$37.731 mil M</b>; el <b>Decil 10</b> pasa de <b>$17.705 mil M</b> a <b>$18.673 mil M</b> (+$968 mil M).</p>';
+
+    h += '<div class="tags">'
+      +'<div class="pt"><b>+$1.832.043</b><span>aumento promedio anual en deciles 4–9 (Tabla 2)</span></div>'
+      +'<div class="pt"><b>720 UVT</b><span>nuevo piso de renta en Tabla 1A (antes 1.090 UVT)</span></div>'
+      +'<div class="pt"><b>$5.001.717.000</b><span>95.500 UVT en Tabla 1B (antes $3.770.928.000)</span></div>'
+    +'</div>';
+    return h;
+  }
+
+  /* -------------------- PESTAÑA 2: TU BOLSILLO -------------------- */
+  // Usa estrictamente los tramos y equivalencias en pesos de la Tabla 1B (estimación ilustrativa)
+  function calcPatTabla1B(pesos){
+    var pHoy = 0;
+    if(pesos > 6389628000){
+      // En Tabla 1B: 1,0% sobre exceso de $6.389.628.000 más 250 UVT; con UVT implícita de Tabla 1B ($52.374): 250 * 52.374 = $13.093.500
+      pHoy = (pesos - 6389628000) * 0.01 + 13093500;
+    } else if(pesos > 3770928000){
+      pHoy = (pesos - 3770928000) * 0.005;
+    }
+
+    var pLey = 0;
+    if(pesos > 7620417000){
+      pLey = (pesos - 7620417000) * 0.01 + 13093500;
+    } else if(pesos > 5001717000){
+      pLey = (pesos - 5001717000) * 0.005;
+    }
+
+    return { hoy: pHoy, ley: pLey, dif: pHoy - pLey };
+  }
+
+  function updatePat(){
+    var p = S.patCOP;
+    var r = calcPatTabla1B(p);
+    var maxBar = Math.max(r.hoy, r.ley, 1);
+    $("pat-lbl").textContent = "$ " + fm(p);
+    $("pat-bars").innerHTML =
+      bar("Sin Ley (2027)", "Piso $3.770.928.000", (r.hoy / maxBar * 72).toFixed(1), "#111", "$ " + fm(r.hoy)) +
+      bar("Con Ley de Rescate", "Piso $5.001.717.000", (r.ley / maxBar * 72).toFixed(1), "#d0021b", "$ " + fm(r.ley));
+    if(r.dif > 0){
+      $("pat-save").textContent = "Diferencia ilustrativa: -$ " + fm(r.dif) + " / año";
+      $("pat-save").style.color = "#d0021b";
+    } else {
+      $("pat-save").textContent = "Sin impuesto al patrimonio en ninguno de los dos escenarios ($0)";
+      $("pat-save").style.color = "#6b6b6b";
+    }
+    document.querySelectorAll("#pat-bars .fill").forEach(function(e){ e.style.width = e.dataset.w + "%"; });
+    document.querySelectorAll("#pat-bars .v").forEach(function(e){ e.style.left = e.dataset.l + "%"; });
+  }
+
+  function buildSalSvg(list, idx){
+    var W = 640, H = 175, pL = 34, pR = 12, pT = 22, pB = 28;
+    var pw = W - pL - pR, ph = H - pT - pB;
+    var st = pw / list.length, bw = Math.min(34, st * 0.6);
+    var maxV = S.salType === "asal" ? 5.0 : 3.0;
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Figura 2: aumento en salud y renta sobre ingreso neto">';
+
+    [0, maxV/2, maxV].forEach(function(v){
+      var y = pT + ph - (v / maxV) * ph;
+      svg += '<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#ececec"/>';
+      svg += '<text x="'+(pL-5)+'" y="'+(y+3)+'" text-anchor="end" font-size="9.5" fill="#6b6b6b">'+f1(v)+'%</text>';
+    });
+
+    list.forEach(function(it, i){
+      var cx = pL + st * i + st / 2, x = cx - bw / 2;
+      var hS = (it.salud / maxV) * ph, hR = (it.renta / maxV) * ph;
+      var yS = pT + ph - hS, yR = yS - hR;
+      var act = i === idx;
+      var attr = S.salType === "asal" ? "salIdx" : "indIdx";
+
+      svg += '<g class="bar-btn" data-a="'+attr+'" data-v="'+i+'">';
+      svg += '<rect x="'+(cx-st/2)+'" y="0" width="'+st+'" height="'+H+'" fill="transparent"/>';
+      if(act) svg += '<rect x="'+(x-4)+'" y="'+(pT-3)+'" width="'+(bw+8)+'" height="'+(ph+6)+'" rx="3" fill="#fff" stroke="#111"/>';
+      if(hS > 0) svg += '<rect x="'+x+'" y="'+yS+'" width="'+bw+'" height="'+hS+'" fill="#111"/>';
+      if(hR > 0) svg += '<rect x="'+x+'" y="'+yR+'" width="'+bw+'" height="'+hR+'" fill="#d0021b"/>';
+      svg += '<text x="'+cx+'" y="'+(yR - 5)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+(act?"#d0021b":"#111")+'">'+f1(it.tot)+'%</text>';
+      svg += '<text x="'+cx+'" y="'+(pT + ph + 15)+'" text-anchor="middle" font-size="10" font-weight="'+(act?"700":"400")+'" fill="#111">'+it.sal+'</text>';
+      svg += '</g>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  function tab2(){
+    var h = '<div class="toy">'
+      +'<b>Simulador ilustrativo de patrimonio líquido (Tabla 1B)</b><br>'
+      +'<label for="pat-sl" style="font-size:13px">Patrimonio líquido: <b id="pat-lbl"></b></label>'
+      +'<input type="range" id="pat-sl" min="3000000000" max="8500000000" step="50000000" value="'+S.patCOP+'">'
+      +'<div id="pat-bars"></div>'
+      +'<div class="kpi-strip"><b id="pat-save"></b><span class="note" style="margin:0"><span class="tg">Estimación ilustrativa</span>Calculado con tramos en pesos de Tabla 1B (no reemplaza liquidación DIAN).</span></div>'
+    +'</div>';
+
+    var list = S.salType === "asal" ? ASAL_F2 : INDEP_F2;
+    var idx = S.salType === "asal" ? S.salIdx : S.indIdx;
+    var sel = list[idx];
+    var attr = S.salType === "asal" ? "salIdx" : "indIdx";
+
+    h += '<div class="toy" style="margin-bottom:0">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">'
+        +'<b>Perfiles simulados de Figura 2 (% ingreso neto actual)</b>'
+        +'<div class="grp">'
+          +pill("salType", "asal", "Asalariados (Panel A)", S.salType === "asal")
+          +pill("salType", "indep", "Independientes (Panel B)", S.salType === "indep")
+        +'</div>'
+      +'</div>'
+      +'<div class="grp" style="margin-bottom:10px">'
+        +list.map(function(it, i){ return pill(attr, i, it.sal, i === idx, true); }).join("")
+      +'</div>'
+      +'<div class="leg"><span><i style="background:#111"></i>Salud</span><span><i style="background:#d0021b"></i>Renta</span><span>Etiqueta superior: aumento total / ingreso neto en Fig. 2</span></div>'
+      +buildSalSvg(list, idx)
+      +'<div class="dd" style="background:#fff"><b>'+sel.sal+'/mes → total '+f1(sel.tot)+' % (Salud '+f1(sel.salud)+' % · Renta '+f1(sel.renta)+' %)</b>'+sel.note+'</div>'
+    +'</div>';
+    return h;
+  }
+
+  /* -------------------- PESTAÑA 3: PATRIMONIO Y CASOS (FIGURA 3) -------------------- */
+  function buildDivergingSvg(item){
+    var W = 560, H = 152, y0 = 100, sc = 1.65;
+    var hR = item.renta * sc, hS = item.salud * sc, hP = Math.abs(item.pat) * sc;
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Figura 3: cambios en renta, salud y patrimonio en millones COP anuales">'
+      +'<line x1="24" x2="536" y1="'+y0+'" y2="'+y0+'" stroke="#111" stroke-width="1.5"/>'
+      +'<text x="24" y="'+(y0 - 6)+'" font-size="9.5" fill="#6b6b6b">Aumento (+)</text>'
+      +'<text x="24" y="'+(y0 + 14)+'" font-size="9.5" fill="#d0021b">Reducción (-)</text>'
+      // Renta (+)
+      +'<rect x="135" y="'+(y0 - hR)+'" width="76" height="'+hR+'" fill="#111"/>'
+      +'<text x="173" y="'+(y0 - hR - 5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#111">+'+f1(item.renta)+' M</text>'
+      +'<text x="173" y="'+(y0 + 14)+'" text-anchor="middle" font-size="10" fill="#6b6b6b">Renta</text>'
+      // Salud (+)
+      +'<rect x="242" y="'+(y0 - hS)+'" width="76" height="'+hS+'" fill="#6b6b6b"/>'
+      +'<text x="280" y="'+(y0 - hS - 5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#111">+'+f1(item.salud)+' M</text>'
+      +'<text x="280" y="'+(y0 + 14)+'" text-anchor="middle" font-size="10" fill="#6b6b6b">Salud</text>'
+      // Patrimonio (-) hacia abajo en rojo
+      +'<rect x="349" y="'+y0+'" width="76" height="'+Math.max(8, hP)+'" fill="#d0021b"/>'
+      +'<text x="387" y="'+(y0 + Math.max(8, hP) + 14)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#d0021b">'+f1(item.pat)+' M pat.</text>'
+    +'</svg>';
+  }
+
+  function tab3(){
+    var c = FIG3_CASOS[S.efIdx];
+    var h = '<h2>Casos con patrimonio gravable (Figura 3, millones COP/año)</h2>';
+    h += '<div class="ctl"><div class="grp">'
+      +FIG3_CASOS.map(function(item, i){ return pill("efIdx", i, item.titulo, S.efIdx === i, true); }).join("")
+    +'</div></div>';
+
+    h += '<div class="cs-card">'
+      +'<h3>'+c.titulo+'</h3>'
+      +'<small>'+c.sub+'</small>'
+      +buildDivergingSvg(c)
+      +'<div class="dd"><b>'+c.netoTxt+'</b>'+c.nota+'</div>'
+    +'</div>';
+    return h;
+  }
+
+  /* -------------------- PESTAÑA 4: TODA COLOMBIA (FIGURAS 4 Y 5) -------------------- */
+  function buildColSvg(pts, idx, maxAbs){
+    var W = 640, H = 175, pL = 42, pR = 14, pT = 26, pB = 14;
+    var pw = W - pL - pR, ph = H - pT - pB;
+    var st = pw / pts.length, bw = Math.min(44, st * 0.56);
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Lecturas de COLMOD sobre cambio en ingreso disponible">';
+
+    svg += '<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+pT+'" y2="'+pT+'" stroke="#111" stroke-width="1.2"/>';
+    svg += '<text x="'+(pL-6)+'" y="'+(pT+3)+'" text-anchor="end" font-size="9.5" fill="#111">0%</text>';
+
+    [maxAbs/2, maxAbs].forEach(function(v){
+      var y = pT + (v / maxAbs) * ph;
+      svg += '<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+y+'" y2="'+y+'" stroke="#ececec"/>';
+      svg += '<text x="'+(pL-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="9.5" fill="#6b6b6b">-'+f1(v)+'%</text>';
+    });
+
+    pts.forEach(function(pt, i){
+      var cx = pL + st * i + st / 2, x = cx - bw / 2;
+      var h = (Math.abs(pt.est) / maxAbs) * ph;
+      var act = i === idx;
+      svg += '<g class="bar-btn" data-a="colIdx" data-v="'+i+'">';
+      svg += '<rect x="'+(cx-st/2)+'" y="0" width="'+st+'" height="'+H+'" fill="transparent"/>';
+      svg += '<rect x="'+x+'" y="'+pT+'" width="'+bw+'" height="'+h+'" fill="'+(act?"#d0021b":"#111")+'"/>';
+      svg += '<text x="'+cx+'" y="'+(pT - 7)+'" text-anchor="middle" font-size="9.5" font-weight="'+(act?"700":"400")+'" fill="'+(act?"#d0021b":"#111")+'">'+pt.lb+'</text>';
+      svg += '</g>';
+    });
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  function tab4(){
+    var isVig = S.colView === "vig";
+    var pts = isVig ? FIG4_PUNTOS : FIG5_PUNTOS;
+    var idx = Math.min(S.colIdx, pts.length - 1);
+    var sel = pts[idx];
+
+    var h = '<h2>Microsimulación COLMOD: ingreso disponible (Figuras 4 y 5)</h2>';
+    h += '<div class="ctl"><div class="grp">'
+      +pill("colView", "vig", "Vigintiles de ingreso (Fig. 4)", isVig)
+      +pill("colView", "sm", "Trabajadores formales / SMMLV (Fig. 5)", !isVig)
+    +'</div></div>';
+
+    h += '<div class="grp" style="margin-bottom:8px">'
+      +pts.map(function(pt, i){ return pill("colIdx", i, pt.lb, i === idx, true); }).join("")
+    +'</div>';
+
+    h += buildColSvg(pts, idx, isVig ? 2.5 : 4.2);
+    h += '<div class="dd"><b>'+sel.lb+(isVig && sel.pc ? " · ingreso per cápita "+sel.pc : "")+'</b>'+sel.det+'</div>';
+    h += '<p class="note"><span class="tg">Nota de lectura</span>Las Figuras 4 y 5 no imprimen números sobre cada barra individual; los valores mostrados se leen desde el eje vertical y las cifras mencionadas en el texto del informe.</p>';
+    return h;
+  }
+
+  /* -------------------- RENDERIZADO PRINCIPAL -------------------- */
+  function render(){
+    var html = '<div class="tabs">'
+      +tabBtn("t1", "El reparto (Fig. 1 y Tabla 2)")
+      +tabBtn("t2", "Tu bolsillo (Tabla 1B y Fig. 2)")
+      +tabBtn("t3", "Patrimonio y casos (Fig. 3)")
+      +tabBtn("t4", "Toda Colombia (Fig. 4 y 5)")
+    +'</div>';
+
+    if(S.tab === "t1") html += tab1();
+    else if(S.tab === "t2") html += tab2();
+    else if(S.tab === "t3") html += tab3();
+    else html += tab4();
+
+    app.innerHTML = html;
+
+    if(S.tab === "t1") runCounters();
+    if(S.tab === "t2"){
+      updatePat();
+      $("pat-sl").oninput = function(){ S.patCOP = +this.value; updatePat(); };
+    }
+
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        app.querySelectorAll(".fill[data-w]").forEach(function(e){ e.style.width = e.dataset.w + "%"; });
+        app.querySelectorAll(".v[data-l]").forEach(function(e){ e.style.left = e.dataset.l + "%"; });
+        app.querySelectorAll(".rg").forEach(function(e){ e.style.strokeDasharray = e.dataset.d + " 100"; });
+      });
+    });
+  }
+
+  document.addEventListener("click", function(e){
+    var m = e.target.closest("[data-mode]");
+    if(m){ S.mode = +m.dataset.mode; updateScene(); return; }
+    var b = e.target.closest("[data-a]");
+    if(!b) return;
+    var a = b.dataset.a, v = b.dataset.v;
+    if(a === "colView"){ S.colView = v; S.colIdx = 0; }
+    else if(a === "salIdx" || a === "indIdx" || a === "efIdx" || a === "colIdx"){ S[a] = +v; }
+    else { S[a] = v; }
+    render();
+  });
+
+  updateScene();
+  render();
+})();
+</script>
+</body>
+</html>
